@@ -1,0 +1,45 @@
+# Directorios de compilación
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+
+# Archivos generados por CMake (si se compila dentro del código fuente)
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+CMakeUserPresets.json
+
+# Archivos generados por Qt
+*_autogen/
+.qt/
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Objetos y bibliotecas
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+
+# Configuración local de IDEs y herramientas
+CMakeLists.txt.user*
+.vscode/
+.idea/
+.vs/
+.cache/
+.claude/settings.local.json
+
+# Temporales y sistema operativo
+*~
+*.swp
+.DS_Store
+Thumbs.db
