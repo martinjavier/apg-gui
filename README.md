@@ -1,5 +1,7 @@
 # Advanced Password Generator (apg-gui)
 
+**English** | [Español](README.es.md)
+
 Desktop application for generating secure passwords, written in C++20 with Qt 6.
 
 ## Features

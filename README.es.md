@@ -1,0 +1,55 @@
+# Generador Avanzado de Contraseñas (apg-gui)
+
+[English](README.md) | **Español**
+
+Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 con Qt 6.
+
+## Características
+
+- Longitud de 4 a 128 caracteres.
+- De 1 a 15 contraseñas por generación.
+- Cuatro grupos de caracteres: mayúsculas, minúsculas, dígitos y símbolos.
+- Al menos un carácter de cada grupo seleccionado.
+- Estimación de la entropía e indicador de fuerza.
+- Copia al portapapeles, manual o automática al generar.
+- Interfaz en español, inglés, alemán y francés: se cambia al instante con las banderas de la esquina superior derecha, y la elección se recuerda.
+
+## Seguridad
+
+- Los números aleatorios provienen del sistema operativo: `getrandom` en Linux, `BCryptGenRandom` en Windows y `arc4random_buf` en macOS y BSD.
+- Se usa muestreo por rechazo para evitar el sesgo de módulo, y una mezcla Fisher-Yates con la misma fuente aleatoria.
+- La copia automática está activada por defecto. El portapapeles no se borra solo, y otras aplicaciones pueden leerlo.
+
+## Requisitos
+
+- CMake 3.19 o superior
+- Un compilador compatible con C++20
+- Qt 6 (módulo Widgets y herramientas de traducción, Qt Linguist Tools)
+
+## Compilación
+
+Probado en Linux con GCC:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/apg-gui
+```
+
+## Traducciones
+
+Los textos de la interfaz están en `translations/*.ts` y se incrustan en el ejecutable al compilar. El idioma original es el español. Si cambias algún texto de la interfaz, actualiza los catálogos y traduce las entradas nuevas:
+
+```sh
+cmake --build build --target update_translations
+```
+
+## Autor
+
+Martín Javier Del Percio Santamaria — <martinjavierd@gmail.com>
+
+## Licencia
+
+Copyright 2026 Martín Javier Del Percio Santamaria.
+
+Distribuido bajo la licencia Apache 2.0. Consulta el archivo [LICENSE](LICENSE).
