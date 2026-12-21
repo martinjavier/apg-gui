@@ -4,28 +4,36 @@
 #include "MainWindow.hpp"
 
 #include <QApplication>
+#include <QButtonGroup>
 #include <QColor>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QEvent>
 #include <QFont>
 #include <QFontDatabase>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
+#include <QLibraryInfo>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPen>
+#include <QPixmap>
 #include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QSettings>
 #include <QSlider>
 #include <QStyle>
 #include <QStyleOptionButton>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <sstream>
 
@@ -135,6 +143,17 @@ QPushButton#secondary {
 }
 QPushButton#secondary:hover { background: #30363d; }
 
+/* --- Selector de idioma --- */
+QToolButton {
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    padding: 2px;
+}
+QToolButton:hover   { background: @SURFACE@; }
+QToolButton:focus   { border-color: @MUTED@; }
+QToolButton:checked { border-color: @ACCENT@; }
+
 /* --- Salida --- */
 QPlainTextEdit {
     background: @OUTPUTBG@;
@@ -178,10 +197,10 @@ QProgressBar::chunk { border-radius: 5px; }
     };
 
     StrengthLevel strengthFor(double bits) {
-        if (bits < 60.0)  return {QStringLiteral("#ff7b72"), QStringLiteral("Débil")};
-        if (bits < 80.0)  return {QStringLiteral("#d29922"), QStringLiteral("Aceptable")};
-        if (bits < 128.0) return {QStringLiteral("#3fb950"), QStringLiteral("Fuerte")};
-        return {QStringLiteral("#56d4dd"), QStringLiteral("Excelente")};
+        if (bits < 60.0)  return {QStringLiteral("#ff7b72"), MainWindow::tr("Débil")};
+        if (bits < 80.0)  return {QStringLiteral("#d29922"), MainWindow::tr("Aceptable")};
+        if (bits < 128.0) return {QStringLiteral("#3fb950"), MainWindow::tr("Fuerte")};
+        return {QStringLiteral("#56d4dd"), MainWindow::tr("Excelente")};
     }
 
     std::size_t poolSize(const std::vector<apg::Group>& groups) {
@@ -253,20 +272,108 @@ QProgressBar::chunk { border-radius: 5px; }
 
     constexpr int kMaxBarBits = 256;
 
+    // ---------------------------------------------------------------------------
+    // Idiomas. El español es el idioma del código fuente: no necesita catálogo.
+    // ---------------------------------------------------------------------------
+    struct Language {
+        const char* code;
+        const char* name;  // nombre en el propio idioma: no se traduce
+    };
+
+    constexpr std::array<Language, 4> kLanguages = {{
+        {"es", "Español"},
+        {"en", "English"},
+        {"de", "Deutsch"},
+        {"fr", "Français"},
+    }};
+
+    const QString kLanguageKey = QStringLiteral("language");
+    const QSize   kFlagSize(24, 16);
+
+    /// Dibuja la bandera en un lienzo lógico de 24x16.
+    void paintFlag(QPainter& p, const QString& code) {
+        if (code == QLatin1String("es")) {
+            p.fillRect(QRectF(0, 0, 24, 16), QColor("#aa151b"));
+            p.fillRect(QRectF(0, 4, 24, 8), QColor("#f1bf00"));
+        } else if (code == QLatin1String("de")) {
+            p.fillRect(QRectF(0, 0, 24, 16), QColor("#000000"));
+            p.fillRect(QRectF(0, 16.0 / 3, 24, 32.0 / 3), QColor("#dd0000"));
+            p.fillRect(QRectF(0, 32.0 / 3, 24, 16.0 / 3), QColor("#ffce00"));
+        } else if (code == QLatin1String("fr")) {
+            p.fillRect(QRectF(0, 0, 8, 16), QColor("#0055a4"));
+            p.fillRect(QRectF(8, 0, 8, 16), QColor("#ffffff"));
+            p.fillRect(QRectF(16, 0, 8, 16), QColor("#ef4135"));
+        } else if (code == QLatin1String("en")) {
+            // Union Jack simplificada para tamaño de icono.
+            const QColor red("#c8102e");
+            p.fillRect(QRectF(0, 0, 24, 16), QColor("#012169"));
+            for (const QPen& pen : {QPen(Qt::white, 3.2), QPen(red, 1.2)}) {
+                p.setPen(pen);
+                p.drawLine(QPointF(-3, -2), QPointF(27, 18));
+                p.drawLine(QPointF(-3, 18), QPointF(27, -2));
+            }
+            p.fillRect(QRectF(9.4, 0, 5.2, 16), Qt::white);
+            p.fillRect(QRectF(0, 5.4, 24, 5.2), Qt::white);
+            p.fillRect(QRectF(10.5, 0, 3, 16), red);
+            p.fillRect(QRectF(0, 6.5, 24, 3), red);
+        }
+    }
+
+    QIcon flagIcon(const QString& code) {
+        QIcon icon;
+        for (const int scale : {1, 2, 3}) {  // nítida también en pantallas HiDPI
+            QPixmap pixmap(kFlagSize * scale);
+            pixmap.setDevicePixelRatio(scale);
+            pixmap.fill(Qt::transparent);
+            QPainter p(&pixmap);
+            p.setRenderHint(QPainter::Antialiasing);
+            QPainterPath clip;
+            clip.addRoundedRect(QRectF(0, 0, 24, 16), 2, 2);
+            p.setClipPath(clip);
+            paintFlag(p, code);
+            p.end();
+            icon.addPixmap(pixmap);
+        }
+        return icon;
+    }
+
 }  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("Generador Avanzado de Contraseñas"));
-
     buildUi();
     setStyleSheet(buildStyleSheet());
-    updateSummary();
+    fixWidthForAllLanguages();
+    setLanguage(QSettings().value(kLanguageKey).toString());
+    retranslateUi();
 }
 
 void MainWindow::buildUi() {
     auto* central = new QWidget(this);
     auto* root = new QVBoxLayout(central);
     root->setSpacing(14);
+
+    // ---------------- Idioma ----------------
+    languageGroup_ = new QButtonGroup(this);
+    auto* languageRow = new QHBoxLayout();
+    languageRow->setSpacing(4);
+    languageRow->addStretch();
+    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
+        const QString code = QString::fromLatin1(kLanguages[i].code);
+        const QString name = QString::fromUtf8(kLanguages[i].name);
+        auto* button = new QToolButton(this);
+        button->setIcon(flagIcon(code));
+        button->setIconSize(kFlagSize);
+        button->setCheckable(true);
+        button->setToolTip(name);
+        button->setAccessibleName(name);
+        button->setCursor(Qt::PointingHandCursor);
+        languageGroup_->addButton(button, static_cast<int>(i));
+        languageRow->addWidget(button);
+        connect(button, &QToolButton::clicked, this, [this, code] {
+            setLanguage(code);
+            QSettings().setValue(kLanguageKey, code);
+        });
+    }
 
     // ---------------- Parámetros ----------------
     auto* params = new QGroupBox(this);
@@ -329,17 +436,16 @@ void MainWindow::buildUi() {
     countWidget->setLayout(countRow);
 
     // --- Grupos ---
-    auto makeGroup = [this](const QString& text, const QString& prop) {
+    auto makeGroup = [this](const QString& prop) {
         auto* box = new TickCheckBox(this);
-        box->setText(text);
         box->setProperty("group", prop);
         box->setChecked(true);
         return box;
     };
-    upper_   = makeGroup(QStringLiteral("Mayúsculas (A-Z)"), QStringLiteral("upper"));
-    lower_   = makeGroup(QStringLiteral("Minúsculas (a-z)"), QStringLiteral("lower"));
-    digits_  = makeGroup(QStringLiteral("Digitos (0-9)"),    QStringLiteral("digits"));
-    symbols_ = makeGroup(QStringLiteral("Símbolos"),         QStringLiteral("symbols"));
+    upper_   = makeGroup(QStringLiteral("upper"));
+    lower_   = makeGroup(QStringLiteral("lower"));
+    digits_  = makeGroup(QStringLiteral("digits"));
+    symbols_ = makeGroup(QStringLiteral("symbols"));
 
     auto* groupRow = new QHBoxLayout();
     groupRow->setSpacing(14);
@@ -361,58 +467,62 @@ void MainWindow::buildUi() {
     entropyLabel_->setObjectName(QStringLiteral("muted"));
     strengthLabel_ = new QLabel(this);
 
-    form->addRow(new QLabel(QStringLiteral("Longitud:")),          sliderWidget);
-    form->addRow(new QLabel(QStringLiteral("Grupos:")),            groupWidget);
-    form->addRow(new QLabel(QStringLiteral("Cantidad:")),          countWidget);
-    form->addRow(new QLabel(QStringLiteral("Fuerza:")),            strengthBar_);
+    lengthCaption_   = new QLabel(this);
+    groupsCaption_   = new QLabel(this);
+    countCaption_    = new QLabel(this);
+    strengthCaption_ = new QLabel(this);
+    entropyCaption_  = new QLabel(this);
+
+    form->addRow(lengthCaption_, sliderWidget);
+    form->addRow(groupsCaption_, groupWidget);
+    form->addRow(countCaption_, countWidget);
+    form->addRow(strengthCaption_, strengthBar_);
     form->addRow(QString(),                                        strengthLabel_);
-    form->addRow(new QLabel(QStringLiteral("Entropía estimada:")), entropyLabel_);
+    form->addRow(entropyCaption_, entropyLabel_);
 
     // ---------------- Acciones ----------------
     auto* buttons = new QHBoxLayout();
 
-    auto* generateBtn = new QPushButton(QStringLiteral("Generar"), this);
-    generateBtn->setDefault(true);
+    generateBtn_ = new QPushButton(this);
+    generateBtn_->setDefault(true);
 
-    auto* copyBtn = new QPushButton(QStringLiteral("Copiar"), this);
-    copyBtn->setObjectName(QStringLiteral("secondary"));
+    copyBtn_ = new QPushButton(this);
+    copyBtn_->setObjectName(QStringLiteral("secondary"));
 
-    auto* clearBtn = new QPushButton(QStringLiteral("Vaciar"), this);
-    clearBtn->setObjectName(QStringLiteral("secondary"));
+    clearBtn_ = new QPushButton(this);
+    clearBtn_->setObjectName(QStringLiteral("secondary"));
 
     auto* autoCopy = new TickCheckBox(this);
-    autoCopy->setText(QStringLiteral("Copiar al portapapeles al generar"));
     autoCopy->setChecked(true);
     autoCopy_ = autoCopy;
 
-    buttons->addWidget(generateBtn);
-    buttons->addWidget(copyBtn);
-    buttons->addWidget(clearBtn);
+    buttons->addWidget(generateBtn_);
+    buttons->addWidget(copyBtn_);
+    buttons->addWidget(clearBtn_);
     buttons->addStretch();
     buttons->addWidget(autoCopy_);
 
     // ---------------- Salida ----------------
     output_ = new QPlainTextEdit(this);
     output_->setReadOnly(true);
-    output_->setPlaceholderText(
-        QStringLiteral("Pulsa «Generar». Se garantiza al menos un carácter "
-        "de cada grupo seleccionado."));
     output_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     output_->setLineWrapMode(QPlainTextEdit::NoWrap);
 
     statusLabel_ = new QLabel(this);
     statusLabel_->setObjectName(QStringLiteral("muted"));
 
+    root->addLayout(languageRow);
     root->addWidget(params);
     root->addLayout(buttons);
     root->addWidget(output_, 1);
     root->addWidget(statusLabel_);
     setCentralWidget(central);
+    lengthSlider_->setFocus();  // que el foco inicial no caiga en las banderas
 
     // ---------------- Conexiones ----------------
-    connect(generateBtn, &QPushButton::clicked, this, &MainWindow::onGenerate);
-    connect(copyBtn,     &QPushButton::clicked, this, &MainWindow::onCopy);
-    connect(clearBtn,    &QPushButton::clicked, this, &MainWindow::onClear);
+    connect(generateBtn_, &QPushButton::clicked, this, &MainWindow::onGenerate);
+    connect(copyBtn_,     &QPushButton::clicked, this, &MainWindow::onCopy);
+    connect(clearBtn_,    &QPushButton::clicked, this, &MainWindow::onClear);
 
     connect(lengthSlider_, &QSlider::valueChanged, this, [this](int value) {
         lengthValue_->setText(QString::number(value));
@@ -430,6 +540,116 @@ void MainWindow::buildUi() {
     connect(symbols_,  &QCheckBox::toggled, this, refresh);
 }
 
+void MainWindow::setLanguage(const QString& requested) {
+    // Un código vacío o desconocido equivale al idioma por defecto (español).
+    int index = 0;
+    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
+        if (requested == QLatin1String(kLanguages[i].code)) {
+            index = static_cast<int>(i);
+        }
+    }
+    const QString code = QString::fromLatin1(kLanguages[static_cast<std::size_t>(index)].code);
+    languageGroup_->button(index)->setChecked(true);
+
+    // Instalar o quitar un traductor emite LanguageChange (véase changeEvent).
+    qApp->removeTranslator(&qtTranslator_);
+    qApp->removeTranslator(&appTranslator_);
+
+    // Textos propios de Qt, como los botones de los diálogos.
+    if (qtTranslator_.load(QStringLiteral("qtbase_") + code,
+                           QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+        qApp->installTranslator(&qtTranslator_);
+    }
+    if (index != 0 && appTranslator_.load(QStringLiteral(":/i18n/apg-gui_") + code)) {
+        qApp->installTranslator(&appTranslator_);
+    }
+}
+
+/// Reserva el ancho del idioma más largo para que la ventana no cambie de
+/// tamaño al cambiar de idioma. Se mide en vez de fijar un número porque
+/// depende de la fuente y la escala de cada sistema.
+void MainWindow::fixWidthForAllLanguages() {
+    // Sin esto, los widgets aún no mostrados se medirían sin la hoja de estilos.
+    const auto widgets = findChildren<QWidget*>();
+    for (QWidget* widget : widgets) {
+        widget->ensurePolished();
+    }
+
+    int width = 0;
+    for (const Language& language : kLanguages) {
+        setLanguage(QString::fromLatin1(language.code));
+        retranslateUi();
+        // Con la ventana aún oculta, los layouts anidados conservarían las
+        // medidas del idioma anterior.
+        for (QWidget* widget : widgets) {
+            widget->updateGeometry();
+        }
+        width = std::max(width, minimumSizeHint().width());
+    }
+    setMinimumWidth(width);
+}
+
+void MainWindow::changeEvent(QEvent* event) {
+    if (event->type() == QEvent::LanguageChange) {
+        retranslateUi();
+    }
+    QMainWindow::changeEvent(event);
+}
+
+void MainWindow::retranslateUi() {
+    const QString title = tr("Generador Avanzado de Contraseñas");
+    QApplication::setApplicationDisplayName(title);
+    setWindowTitle(title);
+
+    lengthCaption_->setText(tr("Longitud:"));
+    groupsCaption_->setText(tr("Grupos:"));
+    countCaption_->setText(tr("Cantidad:"));
+    strengthCaption_->setText(tr("Fuerza:"));
+    entropyCaption_->setText(tr("Entropía estimada:"));
+
+    upper_->setText(tr("Mayúsculas (A-Z)"));
+    lower_->setText(tr("Minúsculas (a-z)"));
+    digits_->setText(tr("Dígitos (0-9)"));
+    symbols_->setText(tr("Símbolos"));
+
+    generateBtn_->setText(tr("Generar"));
+    copyBtn_->setText(tr("Copiar"));
+    clearBtn_->setText(tr("Vaciar"));
+    autoCopy_->setText(tr("Copiar al portapapeles al generar"));
+
+    output_->setPlaceholderText(
+        tr("Pulsa «Generar». Se garantiza al menos un carácter "
+           "de cada grupo seleccionado."));
+
+    updateSummary();
+    updateStatus();
+}
+
+void MainWindow::setStatus(Status status) {
+    status_ = status;
+    updateStatus();
+}
+
+void MainWindow::updateStatus() {
+    switch (status_) {
+        case Status::None:
+            statusLabel_->clear();
+            break;
+        case Status::Generated:
+            statusLabel_->setText(tr("Generadas %1 contraseña(s).").arg(generatedCount_));
+            break;
+        case Status::NothingToCopy:
+            statusLabel_->setText(tr("Nada que copiar."));
+            break;
+        case Status::Cleared:
+            statusLabel_->setText(tr("Campo vaciado."));
+            break;
+        case Status::Copied:
+            statusLabel_->setText(tr("Copiado al portapapeles."));
+            break;
+    }
+}
+
 std::vector<apg::Group> MainWindow::selectedGroups() const {
     std::vector<apg::Group> groups;
     if (upper_->isChecked())   groups.push_back(apg::Group::Upper);
@@ -444,7 +664,7 @@ void MainWindow::updateSummary() {
 
     if (groups.empty()) {
         entropyLabel_->setText(QStringLiteral("—"));
-        strengthLabel_->setText(QStringLiteral("Selecciona al menos un grupo."));
+        strengthLabel_->setText(tr("Selecciona al menos un grupo."));
         strengthLabel_->setStyleSheet(QString());
         strengthBar_->setValue(0);
         strengthBar_->setStyleSheet(QString());
@@ -455,11 +675,11 @@ void MainWindow::updateSummary() {
     const double total   = perChar * static_cast<double>(lengthSlider_->value());
     const auto   level   = strengthFor(total);
 
-    entropyLabel_->setText(QStringLiteral("%1 bits por carácter · %2 en total")
+    entropyLabel_->setText(tr("%1 bits por carácter · %2 en total")
     .arg(perChar, 0, 'f', 2)
     .arg(total, 0, 'f', 0));
 
-    strengthLabel_->setText(QStringLiteral("%1 · %2 bits")
+    strengthLabel_->setText(tr("%1 · %2 bits")
     .arg(level.label)
     .arg(total, 0, 'f', 0));
 
@@ -480,8 +700,8 @@ void MainWindow::onGenerate() {
     // En la CLI, no pasar grupos equivale a "all". En la GUI, desmarcar todo
     // debe ser un error, no "usar todos", así que se filtra aquí.
     if (groups.empty()) {
-        QMessageBox::warning(this, QStringLiteral("Sin grupos"),
-                             QStringLiteral("Selecciona al menos un grupo de caracteres."));
+        QMessageBox::warning(this, tr("Sin grupos"),
+                             tr("Selecciona al menos un grupo de caracteres."));
         return;
     }
 
@@ -503,7 +723,7 @@ void MainWindow::onGenerate() {
 
     switch (result.kind) {
         case apg::ParseResult::Kind::Error:
-            QMessageBox::warning(this, QStringLiteral("Parámetros inválidos"),
+            QMessageBox::warning(this, tr("Parámetros inválidos"),
                                  QString::fromStdString(result.error));
             return;
         case apg::ParseResult::Kind::Help:
@@ -524,14 +744,14 @@ void MainWindow::onGenerate() {
     if (autoCopy_->isChecked()) {
         copyToClipboard();
     } else {
-        statusLabel_->setText(QStringLiteral("Generadas %1 contraseña(s).")
-        .arg(countSlider_->value()));
+        generatedCount_ = static_cast<int>(result.config.count);
+        setStatus(Status::Generated);
     }
 }
 
 void MainWindow::onCopy() {
     if (passwords_.isEmpty()) {
-        statusLabel_->setText(QStringLiteral("Nada que copiar."));
+        setStatus(Status::NothingToCopy);
         return;
     }
     copyToClipboard();
@@ -540,10 +760,10 @@ void MainWindow::onCopy() {
 void MainWindow::onClear() {
     passwords_.clear();
     output_->clear();
-    statusLabel_->setText(QStringLiteral("Campo vaciado."));
+    setStatus(Status::Cleared);
 }
 
 void MainWindow::copyToClipboard() {
     QApplication::clipboard()->setText(passwords_);
-    statusLabel_->setText(QStringLiteral("Copiado al portapapeles."));
+    setStatus(Status::Copied);
 }

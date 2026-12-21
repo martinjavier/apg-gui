@@ -5,10 +5,12 @@
 
 #include <QMainWindow>
 #include <QString>
+#include <QTranslator>
 #include <vector>
 
 #include "apg.hpp"
 
+class QButtonGroup;
 class QCheckBox;
 class QLabel;
 class QPlainTextEdit;
@@ -21,13 +23,24 @@ class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent = nullptr);
 
+protected:
+    void changeEvent(QEvent* event) override;
+
 private slots:
     void onGenerate();
     void onCopy();
     void onClear();
 
 private:
+    /// Se guarda el estado, no el texto, para poder retraducirlo.
+    enum class Status { None, Generated, NothingToCopy, Cleared, Copied };
+
     void buildUi();
+    void setLanguage(const QString& requested);
+    void fixWidthForAllLanguages();
+    void retranslateUi();
+    void setStatus(Status status);
+    void updateStatus();
     void updateSummary();
     void copyToClipboard();
     std::vector<apg::Group> selectedGroups() const;
@@ -47,5 +60,20 @@ private:
     QLabel*         strengthLabel_ = nullptr;
     QLabel*         statusLabel_   = nullptr;
 
+    QLabel*         lengthCaption_   = nullptr;
+    QLabel*         groupsCaption_   = nullptr;
+    QLabel*         countCaption_    = nullptr;
+    QLabel*         strengthCaption_ = nullptr;
+    QLabel*         entropyCaption_  = nullptr;
+    QPushButton*    generateBtn_     = nullptr;
+    QPushButton*    copyBtn_         = nullptr;
+    QPushButton*    clearBtn_        = nullptr;
+    QButtonGroup*   languageGroup_   = nullptr;
+
+    QTranslator appTranslator_;
+    QTranslator qtTranslator_;
+
+    Status  status_         = Status::None;
+    int     generatedCount_ = 0;
     QString passwords_;
 };

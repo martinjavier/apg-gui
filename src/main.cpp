@@ -12,7 +12,6 @@ int main(int argc, char* argv[]) {
     app.setApplicationVersion(QString::fromStdString(apg::VERSION));
     app.setOrganizationName(QStringLiteral("apg"));
     app.setApplicationName(QStringLiteral("generador-avanzado-contrasenas"));
-    app.setApplicationDisplayName(QStringLiteral("Generador Avanzado de Contraseñas"));
 
     MainWindow window;
     window.resize(620, 480);

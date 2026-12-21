@@ -1,31 +1,32 @@
-# Generador Avanzado de Contraseñas (apg-gui)
+# Advanced Password Generator (apg-gui)
 
-Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 con Qt 6.
+Desktop application for generating secure passwords, written in C++20 with Qt 6.
 
-## Características
+## Features
 
-- Longitud de 4 a 128 caracteres.
-- De 1 a 15 contraseñas por generación.
-- Cuatro grupos de caracteres: mayúsculas, minúsculas, dígitos y símbolos.
-- Al menos un carácter de cada grupo utilizado.
-- Estimación de la entropía e indicador de fuerza.
-- Copia al portapapeles, manual o automática al generar.
+- Length from 4 to 128 characters.
+- 1 to 15 passwords at a time.
+- Four character groups: uppercase, lowercase, digits and symbols.
+- At least one character from each selected group.
+- Entropy estimate and strength indicator.
+- Copy to clipboard, either manually or automatically when generating.
+- Interface in Spanish, English, German and French: switch instantly using the flags in the top right corner. Your choice is remembered.
 
-## Seguridad
+## Security
 
-- Los números aleatorios provienen del sistema operativo: `getrandom` en Linux, `BCryptGenRandom` en Windows y `arc4random_buf` en macOS y BSD.
-- Se usa muestreo por rechazo para evitar el sesgo de módulo, y una mezcla Fisher-Yates con la misma fuente aleatoria.
-- La copia automática está activada por defecto. El portapapeles no se borra solo, y otras aplicaciones pueden leerlo.
+- Random numbers come from the operating system: `getrandom` on Linux, `BCryptGenRandom` on Windows, and `arc4random_buf` on macOS and BSD.
+- Rejection sampling avoids modulo bias, and a Fisher-Yates shuffle uses the same random source.
+- Automatic copying is enabled by default. The clipboard is not cleared automatically, and other applications can read it.
 
-## Requisitos
+## Requirements
 
-- CMake 3.19 o superior
-- Un compilador compatible con C++20
-- Qt 6 (módulo Widgets)
+- CMake 3.19 or later
+- A C++20 compiler
+- Qt 6 (Widgets module and the Qt Linguist Tools)
 
-## Compilación
+## Building
 
-Probado en Linux con GCC:
+Tested on Linux with GCC:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -33,12 +34,20 @@ cmake --build build
 ./build/apg-gui
 ```
 
-## Autor
+## Translations
+
+The interface texts are in `translations/*.ts` and are embedded in the executable at build time. The source language is Spanish. If you change any interface text, update the catalogs and translate the new entries:
+
+```sh
+cmake --build build --target update_translations
+```
+
+## Author
 
 Martín Javier Del Percio Santamaria — <martinjavierd@gmail.com>
 
-## Licencia
+## License
 
 Copyright 2026 Martín Javier Del Percio Santamaria.
 
-Distribuido bajo la licencia Apache 2.0. Consulta el archivo [LICENSE](LICENSE).
+Licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file.
