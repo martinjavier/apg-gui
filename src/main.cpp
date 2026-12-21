@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Martín Javier Del Percio Santamaria
+// SPDX-FileCopyrightText: 2026 Martín Javier Del Percio Santamaria <martinjavierd@gmail.com>
 // SPDX-License-Identifier: Apache-2.0
 
 #include <QApplication>
