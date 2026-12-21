@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Advanced Password Generator
+Name[es]=Generador Avanzado de Contraseñas
+Name[de]=Erweiterter Passwortgenerator
+Name[fr]=Générateur Avancé de Mots de Passe
+Comment=Generate secure passwords
+Comment[es]=Genera contraseñas seguras
+Comment[de]=Sichere Passwörter generieren
+Comment[fr]=Générer des mots de passe sécurisés
+Exec=apg-gui
+Icon=apg-gui
+Terminal=false
+Categories=Utility;Qt;

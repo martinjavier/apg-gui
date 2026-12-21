@@ -22,7 +22,16 @@ Desktop application for generating secure passwords, written in C++20 with Qt 6.
 - Rejection sampling avoids modulo bias, and a Fisher-Yates shuffle uses the same random source.
 - Automatic copying is enabled by default. The clipboard is not cleared automatically, and other applications can read it.
 
-## Requirements
+## Download
+
+For 64-bit (x86_64) Linux systems from 2022 or later, download the AppImage from the [releases page](https://github.com/martinjavier/apg-gui/releases/latest). Nothing needs to be installed:
+
+```sh
+chmod +x apg-gui-*-x86_64.AppImage
+./apg-gui-*-x86_64.AppImage
+```
+
+## Build requirements
 
 - CMake 3.19 or later
 - A C++20 compiler
@@ -36,6 +45,12 @@ Tested on Linux with GCC:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/apg-gui
+```
+
+To build the AppImage, which only requires Docker:
+
+```sh
+./packaging/build-appimage.sh
 ```
 
 ## Translations

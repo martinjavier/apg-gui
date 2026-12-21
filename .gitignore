@@ -3,6 +3,7 @@
 /build-*/
 /cmake-build-*/
 /out/
+/dist/
 
 # Archivos generados por CMake (si se compila dentro del código fuente)
 CMakeCache.txt

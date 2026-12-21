@@ -22,7 +22,16 @@ Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 co
 - Se usa muestreo por rechazo para evitar el sesgo de módulo, y una mezcla Fisher-Yates con la misma fuente aleatoria.
 - La copia automática está activada por defecto. El portapapeles no se borra solo, y otras aplicaciones pueden leerlo.
 
-## Requisitos
+## Descarga
+
+Para sistemas Linux de 64 bits (x86_64) de 2022 o posteriores, descarga el AppImage desde la [página de releases](https://github.com/martinjavier/apg-gui/releases/latest). No hay que instalar nada:
+
+```sh
+chmod +x apg-gui-*-x86_64.AppImage
+./apg-gui-*-x86_64.AppImage
+```
+
+## Requisitos de compilación
 
 - CMake 3.19 o superior
 - Un compilador compatible con C++20
@@ -36,6 +45,12 @@ Probado en Linux con GCC:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/apg-gui
+```
+
+Para generar el AppImage, que solo requiere Docker:
+
+```sh
+./packaging/build-appimage.sh
 ```
 
 ## Traducciones

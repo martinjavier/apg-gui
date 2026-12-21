@@ -49,3 +49,11 @@ add_custom_target(update_translations
     COMMAND Qt6::lupdate "${CMAKE_CURRENT_SOURCE_DIR}/src"
             -source-language es -locations none -no-obsolete -ts ${TS_FILES}
     VERBATIM)
+
+# Instalación
+include(GNUInstallDirs)
+install(TARGETS apg-gui)
+install(FILES packaging/apg-gui.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/apg-gui.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
