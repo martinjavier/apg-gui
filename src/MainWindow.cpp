@@ -429,10 +429,10 @@ void MainWindow::buildUi() {
 
 std::vector<apg::Group> MainWindow::selectedGroups() const {
     std::vector<apg::Group> groups;
-    if (upper_)   groups.push_back(apg::Group::Upper);
-    if (lower_)   groups.push_back(apg::Group::Lower);
-    if (digits_)  groups.push_back(apg::Group::Digits);
-    if (symbols_) groups.push_back(apg::Group::Symbols);
+    if (upper_->isChecked())   groups.push_back(apg::Group::Upper);
+    if (lower_->isChecked())   groups.push_back(apg::Group::Lower);
+    if (digits_->isChecked())  groups.push_back(apg::Group::Digits);
+    if (symbols_->isChecked()) groups.push_back(apg::Group::Symbols);
     return groups;
 }
 
@@ -490,10 +490,10 @@ void MainWindow::onGenerate() {
     args.push_back(std::to_string(countSlider_->value()));
 
     QString letters;
-    if (upper_)   letters += QLatin1Char('U');
-    if (lower_)   letters += QLatin1Char('L');
-    if (digits_)  letters += QLatin1Char('N');
-    if (symbols_) letters += QLatin1Char('S');
+    if (upper_->isChecked())   letters += QLatin1Char('U');
+    if (lower_->isChecked())   letters += QLatin1Char('L');
+    if (digits_->isChecked())  letters += QLatin1Char('N');
+    if (symbols_->isChecked()) letters += QLatin1Char('S');
     args.push_back(letters.toStdString());
 
     const apg::ParseResult result = apg::parse_args(args);

@@ -33,10 +33,6 @@ cmake --build build
 ./build/apg-gui
 ```
 
-## Problemas conocidos
-
-- Desmarcar un grupo de caracteres no tiene efecto: siempre se usan los cuatro.
-
 ## Autor
 
 Martín Javier Del Percio Santamaria — <martinjavierd@gmail.com>
