@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Martín Javier Del Percio Santamaria
+# SPDX-License-Identifier: Apache-2.0
+
 cmake_minimum_required(VERSION 3.19)
 project(apg-gui LANGUAGES CXX)
 
