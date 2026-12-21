@@ -4,6 +4,8 @@
 
 Desktop application for generating secure passwords, written in C++20 with Qt 6.
 
+![Main window with three generated passwords](docs/screenshot-en.png)
+
 ## Features
 
 - Length from 4 to 128 characters.

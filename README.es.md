@@ -4,6 +4,8 @@
 
 Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 con Qt 6.
 
+![Ventana principal con tres contraseñas generadas](docs/screenshot-es.png)
+
 ## Características
 
 - Longitud de 4 a 128 caracteres.
