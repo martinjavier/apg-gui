@@ -2,6 +2,10 @@
 
 [English](README.md) | **Español**
 
+<p align="center">
+  <img src="docs/cover.png" width="300" alt="Carátula: un candado sonriente con gafas que sostiene una llave">
+</p>
+
 Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 con Qt 6.
 
 ![Ventana principal con tres contraseñas generadas](docs/screenshot-es.png)

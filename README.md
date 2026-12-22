@@ -2,6 +2,10 @@
 
 **English** | [Español](README.es.md)
 
+<p align="center">
+  <img src="docs/cover.png" width="300" alt="Cover: a smiling padlock with glasses holding a key">
+</p>
+
 Desktop application for generating secure passwords, written in C++20 with Qt 6.
 
 ![Main window with three generated passwords](docs/screenshot-en.png)
