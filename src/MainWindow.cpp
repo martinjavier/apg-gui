@@ -473,6 +473,13 @@ void MainWindow::buildUi() {
     strengthCaption_ = new QLabel(this);
     entropyCaption_  = new QLabel(this);
 
+    // Las etiquetas serán más anchas que su texto (véase fixWidthForAllLanguages):
+    // se alinean dentro de ellas igual que lo haría el formulario.
+    for (QLabel* caption : {lengthCaption_, groupsCaption_, countCaption_,
+                            strengthCaption_, entropyCaption_}) {
+        caption->setAlignment(form->labelAlignment() | Qt::AlignVCenter);
+    }
+
     form->addRow(lengthCaption_, sliderWidget);
     form->addRow(groupsCaption_, groupWidget);
     form->addRow(countCaption_, countWidget);
@@ -582,14 +589,28 @@ void MainWindow::setLanguage(const QString& requested) {
     }
 }
 
-/// Reserva el ancho del idioma más largo para que la ventana no cambie de
-/// tamaño al cambiar de idioma. Se mide en vez de fijar un número porque
+/// Reserva para cada texto el ancho de su traducción más larga, de modo que ni
+/// los controles ni la ventana se muevan al cambiar de idioma. Se mide en vez de fijar un número porque
 /// depende de la fuente y la escala de cada sistema.
 void MainWindow::fixWidthForAllLanguages() {
     // Sin esto, los widgets aún no mostrados se medirían sin la hoja de estilos.
     const auto widgets = findChildren<QWidget*>();
     for (QWidget* widget : widgets) {
         widget->ensurePolished();
+    }
+
+    // Widgets cuyo ancho depende del texto y desplaza a los demás.
+    const std::array<QWidget*, 13> texts = {
+        lengthCaption_, groupsCaption_, countCaption_, strengthCaption_, entropyCaption_,
+        upper_, lower_, digits_, symbols_,
+        generateBtn_, copyBtn_, clearBtn_, autoCopy_,
+    };
+    for (const Language& language : kLanguages) {
+        setLanguage(QString::fromLatin1(language.code));
+        retranslateUi();
+        for (QWidget* widget : texts) {
+            widget->setMinimumWidth(std::max(widget->minimumWidth(), widget->sizeHint().width()));
+        }
     }
 
     int width = 0;
