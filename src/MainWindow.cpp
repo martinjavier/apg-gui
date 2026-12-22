@@ -476,7 +476,24 @@ void MainWindow::buildUi() {
     form->addRow(lengthCaption_, sliderWidget);
     form->addRow(groupsCaption_, groupWidget);
     form->addRow(countCaption_, countWidget);
+#ifdef Q_OS_MACOS
+    // El estilo de macOS deja los campos en su ancho mínimo: aquí ocupan todo el
+    // ancho. La barra empieza y termina donde los sliders, así que reserva su
+    // mismo margen y el hueco del valor.
+    constexpr int kRowMargin = 9;
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    for (QHBoxLayout* row : {sliderRow, groupRow, countRow}) {
+        row->setContentsMargins(kRowMargin, kRowMargin, kRowMargin, kRowMargin);
+    }
+    auto* strengthRow = new QHBoxLayout();
+    strengthRow->setContentsMargins(kRowMargin, 0, kRowMargin, 0);
+    strengthRow->setSpacing(0);
+    strengthRow->addWidget(strengthBar_, 1);
+    strengthRow->addSpacing(sliderRow->spacing() + lengthValue_->minimumWidth());
+    form->addRow(strengthCaption_, strengthRow);
+#else
     form->addRow(strengthCaption_, strengthBar_);
+#endif
     form->addRow(QString(),                                        strengthLabel_);
     form->addRow(entropyCaption_, entropyLabel_);
 

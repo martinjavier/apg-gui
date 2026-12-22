@@ -2,6 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 cmake_minimum_required(VERSION 3.19)
+
+# macOS mínimo que admite la versión de Qt usada para el .dmg. Debe definirse
+# antes de project() y se ignora en otros sistemas.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0" CACHE STRING "Versión mínima de macOS")
+
 project(apg-gui LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -19,6 +24,26 @@ add_executable(apg-gui
 
 target_include_directories(apg-gui PRIVATE include)
 target_link_libraries(apg-gui PRIVATE Qt6::Widgets)
+
+# Paquete .app de macOS
+if(APPLE)
+    file(STRINGS include/apg.hpp version_line REGEX "VERSION = \"")
+    string(REGEX REPLACE ".*\"(.*)\".*" "\\1" apg_version "${version_line}")
+    set(icns "${CMAKE_CURRENT_SOURCE_DIR}/packaging/apg-gui.icns")
+    target_sources(apg-gui PRIVATE "${icns}")
+    set_source_files_properties("${icns}" PROPERTIES
+        MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(apg-gui PROPERTIES
+        MACOSX_BUNDLE ON
+        INSTALL_RPATH "@executable_path/../Frameworks"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/packaging/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_NAME "apg-gui"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.martinjavier.apg-gui"
+        MACOSX_BUNDLE_ICON_FILE "apg-gui.icns"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${apg_version}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${apg_version}"
+        MACOSX_BUNDLE_COPYRIGHT "Copyright 2026 Martín Javier Del Percio Santamaria")
+endif()
 
 # Símbolos y depuración
 target_compile_options(apg-gui PRIVATE -Wall -Wextra -Wpedantic)
@@ -52,8 +77,10 @@ add_custom_target(update_translations
 
 # Instalación
 include(GNUInstallDirs)
-install(TARGETS apg-gui)
-install(FILES packaging/apg-gui.desktop
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES packaging/apg-gui.svg
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(TARGETS apg-gui BUNDLE DESTINATION .)
+if(NOT APPLE)
+    install(FILES packaging/apg-gui.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES packaging/apg-gui.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+endif()

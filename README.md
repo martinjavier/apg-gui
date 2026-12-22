@@ -24,12 +24,20 @@ Desktop application for generating secure passwords, written in C++20 with Qt 6.
 
 ## Download
 
-For 64-bit (x86_64) Linux systems from 2022 or later, download the AppImage from the [releases page](https://github.com/martinjavier/apg-gui/releases/latest). Nothing needs to be installed:
+### Linux
+
+For 64-bit (x86_64) systems from 2022 or later, download the AppImage from the [releases page](https://github.com/martinjavier/apg-gui/releases/latest). Nothing needs to be installed:
 
 ```sh
 chmod +x apg-gui-*-x86_64.AppImage
 ./apg-gui-*-x86_64.AppImage
 ```
+
+### macOS
+
+For macOS 13 or later, on Apple Silicon and Intel, download the `.dmg` from the [releases page](https://github.com/martinjavier/apg-gui/releases/latest), open it and drag `apg-gui` to the Applications folder.
+
+The application is not notarized by Apple, so macOS blocks it the first time. After trying to open it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
 ## Build requirements
 
@@ -39,18 +47,24 @@ chmod +x apg-gui-*-x86_64.AppImage
 
 ## Building
 
-Tested on Linux with GCC:
+Tested on Linux with GCC and on macOS with Apple Clang:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-./build/apg-gui
+./build/apg-gui    # on macOS: open build/apg-gui.app
 ```
 
 To build the AppImage, which only requires Docker:
 
 ```sh
 ./packaging/build-appimage.sh
+```
+
+To build the `.dmg` on macOS, with the Xcode tools, CMake and the official Qt 6.11 (Homebrew's is not universal):
+
+```sh
+QT_DIR=~/Qt/6.11.3/macos ./packaging/build-dmg.sh
 ```
 
 ## Translations
