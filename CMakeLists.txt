@@ -45,8 +45,20 @@ if(APPLE)
         MACOSX_BUNDLE_COPYRIGHT "Copyright 2026 Martín Javier Del Percio Santamaria")
 endif()
 
-# Símbolos y depuración
-target_compile_options(apg-gui PRIVATE -Wall -Wextra -Wpedantic)
+# Windows: sin ventana de consola, con BCryptGenRandom y sin las macros min/max
+# de windows.h, que chocan con std::numeric_limits
+if(WIN32)
+    set_target_properties(apg-gui PROPERTIES WIN32_EXECUTABLE ON)
+    target_link_libraries(apg-gui PRIVATE bcrypt)
+    target_compile_definitions(apg-gui PRIVATE NOMINMAX)
+endif()
+
+# Advertencias del compilador
+if(MSVC)
+    target_compile_options(apg-gui PRIVATE /W4)
+else()
+    target_compile_options(apg-gui PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
 # Traducciones, incrustadas en el ejecutable bajo :/i18n.
 # No se usa qt_add_translations porque falla si la ruta del proyecto tiene

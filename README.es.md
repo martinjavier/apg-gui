@@ -39,6 +39,12 @@ Para macOS 13 o posterior, en Apple Silicon e Intel, descarga el `.dmg` desde la
 
 La aplicación no está notarizada por Apple, así que macOS la bloquea la primera vez. Después de intentar abrirla, ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir igualmente**.
 
+### Windows
+
+Para Windows de 64 bits (x86_64), descarga el `.zip` desde la [página de releases](https://github.com/martinjavier/apg-gui/releases/latest), extrae la carpeta completa y abre `apg-gui.exe`. No hay que instalar nada. Probado en Windows 11.
+
+La aplicación no está firmada digitalmente, así que Windows puede mostrar un aviso antes de abrirla. Si el Control inteligente de aplicaciones está activado, Windows puede bloquearla, y no permite excepciones para aplicaciones concretas.
+
 ## Requisitos de compilación
 
 - CMake 3.19 o superior
@@ -47,7 +53,7 @@ La aplicación no está notarizada por Apple, así que macOS la bloquea la prime
 
 ## Compilación
 
-Probado en Linux con GCC y en macOS con Apple Clang:
+Probado en Linux con GCC, en macOS con Apple Clang y en Windows con GCC (MSYS2):
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -65,6 +71,13 @@ Para generar el `.dmg` en macOS, con las herramientas de Xcode, CMake y el Qt 6.
 
 ```sh
 QT_DIR=~/Qt/6.11.3/macos ./packaging/build-dmg.sh
+```
+
+En Windows, instala [MSYS2](https://www.msys2.org/) y ejecuta estos comandos en su terminal UCRT64. El script genera el `.zip`:
+
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,qt6-base,qt6-tools,qt6-translations}
+./packaging/build-zip.sh
 ```
 
 ## Traducciones

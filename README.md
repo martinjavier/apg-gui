@@ -39,6 +39,12 @@ For macOS 13 or later, on Apple Silicon and Intel, download the `.dmg` from the 
 
 The application is not notarized by Apple, so macOS blocks it the first time. After trying to open it, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
+### Windows
+
+For 64-bit (x86_64) Windows, download the `.zip` from the [releases page](https://github.com/martinjavier/apg-gui/releases/latest), extract the whole folder and open `apg-gui.exe`. Nothing needs to be installed. Tested on Windows 11.
+
+The application is not digitally signed, so Windows may show a warning before opening it. If Smart App Control is turned on, Windows may block it, and exceptions for individual applications are not possible.
+
 ## Build requirements
 
 - CMake 3.19 or later
@@ -47,7 +53,7 @@ The application is not notarized by Apple, so macOS blocks it the first time. Af
 
 ## Building
 
-Tested on Linux with GCC and on macOS with Apple Clang:
+Tested on Linux with GCC, on macOS with Apple Clang and on Windows with GCC (MSYS2):
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -65,6 +71,13 @@ To build the `.dmg` on macOS, with the Xcode tools, CMake and the official Qt 6.
 
 ```sh
 QT_DIR=~/Qt/6.11.3/macos ./packaging/build-dmg.sh
+```
+
+On Windows, install [MSYS2](https://www.msys2.org/) and run these commands in its UCRT64 terminal. The script builds the `.zip`:
+
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,qt6-base,qt6-tools,qt6-translations}
+./packaging/build-zip.sh
 ```
 
 ## Translations
