@@ -3,7 +3,7 @@
 **English** | [Español](README.es.md)
 
 <p align="center">
-  <img src="docs/cover.jpg" width="800" alt="Cover: a smiling padlock with glasses holding a key. Hassle-free, free today and forever, open source (Apache 2.0), password strength indicator, for macOS, Linux and Windows">
+  <img src="docs/cover-en.jpg" width="800" alt="Cover: a smiling padlock with glasses holding a key. Hassle-free, free today and forever, open source (Apache 2.0), password strength indicator, for macOS, Linux and Windows">
 </p>
 
 Desktop application for generating secure passwords, written in C++20 with Qt 6.

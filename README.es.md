@@ -3,7 +3,7 @@
 [English](README.md) | **Español**
 
 <p align="center">
-  <img src="docs/cover.jpg" width="800" alt="Carátula: un candado sonriente con gafas que sostiene una llave. Sin complicaciones, gratis hoy y siempre, código abierto (Apache 2.0), indicador de fuerza de las contraseñas, para macOS, Linux y Windows">
+  <img src="docs/cover-es.jpg" width="800" alt="Carátula: un candado sonriente con gafas que sostiene una llave. Sin complicaciones, gratis hoy y siempre, código abierto (Apache 2.0), indicador de fortaleza, para macOS, Linux y Windows">
 </p>
 
 Aplicación de escritorio para generar contraseñas seguras, escrita en C++20 con Qt 6.
